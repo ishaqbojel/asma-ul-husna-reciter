@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E6655">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="99 Names">
+<title>Asma ul Husna Reciter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F1; --surface:#FFFFFF; --surface2:#F8FAF7; --ink:#18272A; --muted:#5E6E6C; --line:#DCE3DE;
+  --accent:#0E6655; --accent-ink:#FFFFFF; --accent-soft:#DDEEE8; --gold:#B8892A; --gold-soft:#F7ECD2;
+  --bad:#B42318; --bad-soft:#FBE7E4; --skip:#8C9A97;
+  --ar:"Amiri Quran","Amiri","Noto Naskh Arabic","Geeza Pro",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A1B; --surface:#152426; --surface2:#122022; --ink:#E7EEEA; --muted:#93A5A1; --line:#24393B;
+    --accent:#4FC1A6; --accent-ink:#0B1F1A; --accent-soft:#17362F; --gold:#E2B754; --gold-soft:#3A3018;
+    --bad:#FF7A6B; --bad-soft:#3E1D1A; --skip:#6E807C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A1B; --surface:#152426; --surface2:#122022; --ink:#E7EEEA; --muted:#93A5A1; --line:#24393B;
+  --accent:#4FC1A6; --accent-ink:#0B1F1A; --accent-soft:#17362F; --gold:#E2B754; --gold-soft:#3A3018;
+  --bad:#FF7A6B; --bad-soft:#3E1D1A; --skip:#6E807C; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:0 16px calc(160px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto}
+.arx{font-family:var(--ar);font-size:1.5em;line-height:1;font-weight:400}
+
+/* header */
+header{padding-top:calc(22px + env(safe-area-inset-top,0px));display:grid;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font:700 clamp(22px,4vw,30px)/1.15 "Amiri",serif;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+h1 .ar{font-family:var(--ar);font-weight:400;color:var(--accent);font-size:1.5em;line-height:1.3}
+.iconbtn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
+.toolbar::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+.chip svg{width:16px;height:16px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:disabled{opacity:.45;cursor:default}
+.chip .badge{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;line-height:18px;font-variant-numeric:tabular-nums}
+.summary{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.summary b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.drillbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px}
+.drillbar[hidden]{display:none}
+.warn{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:10px 14px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:16px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* cards */
+.intro{display:grid;gap:10px;margin-bottom:10px}
+.intro[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;direction:rtl}
+.card{direction:rtl;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 10px 12px;cursor:pointer;position:relative;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s;text-align:center;user-select:none;-webkit-user-select:none}
+.card.off{display:none}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card .n{position:absolute;top:7px;right:10px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr}
+.card .m{position:absolute;top:10px;left:10px;width:7px;height:7px;border-radius:50%}
+.m.good{background:var(--accent)} .m.mid{background:var(--gold)} .m.weak{background:var(--bad)}
+.card .ar{font-family:var(--ar);font-size:28px;line-height:1.85;display:block;padding-top:4px;transition:filter .25s}
+.intro .card .ar{font-size:25px}
+.card .en{direction:ltr;display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.w{padding:0 1px;border-radius:3px;text-decoration-thickness:2px;text-underline-offset:10px}
+.w.bad{color:var(--bad);text-decoration:underline wavy var(--bad)}
+.w.skip{text-decoration:underline dotted var(--skip)}
+.card.current{background:var(--gold-soft);border-color:var(--gold);transform:scale(1.22);box-shadow:0 10px 30px -10px var(--gold);z-index:2}
+.card.current.bad{background:var(--bad-soft);border-color:var(--bad);box-shadow:0 10px 30px -10px var(--bad)}
+.card.ok{background:var(--accent-soft);border-color:transparent}
+.card.ok .ar{color:var(--accent)}
+.card.bad{background:var(--bad-soft);border-color:var(--bad)}
+.card.skip{opacity:.72;border-style:dashed}
+body.hide .card:not(.ok):not(.bad) .ar{filter:blur(10px)}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 93%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.prog{position:absolute;top:-1px;left:0;right:0;height:3px;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.bar .in{max-width:1080px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.mic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;display:grid;place-items:center;position:relative;box-shadow:0 6px 18px -8px var(--accent)}
+.mic svg{width:28px;height:28px}
+.mic:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.mic.on{background:var(--bad);color:#fff;box-shadow:0 6px 18px -8px var(--bad)}
+.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--bad);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:.8;transform:scale(.95)}100%{opacity:0;transform:scale(1.25)}}
+.mid{flex:1;min-width:0}
+.status{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heard{font-family:"Amiri",serif;font-size:21px;direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.6em}
+.heard i{color:var(--muted);font-style:normal}
+.stats{display:flex;gap:10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.stats b{font-weight:600}
+.side{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.btns{display:flex;gap:6px}
+.btn{font-size:13px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;background:var(--surface);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px -20px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(10,20,20,.45)}
+.dlg{padding:20px 20px 18px;display:grid;gap:16px}
+.dlg h2{margin:0;font:700 22px/1.2 "Amiri",serif;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile span{font-size:11.5px;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:92px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted)}
+.week i{display:block;width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:var(--accent);min-height:3px}
+.week i.zero{background:var(--line)}
+.weak{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;direction:rtl}
+.weak div{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.weak .ar{font-family:var(--ar);font-size:22px;line-height:1.8}
+.hist{display:flex;gap:3px;direction:ltr}
+.hist i{width:7px;height:7px;border-radius:2px;background:var(--accent)}
+.hist i.b{background:var(--bad)} .hist i.s{background:var(--skip)}
+.muted{color:var(--muted);font-size:13.5px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.big{text-align:center;display:grid;gap:4px}
+.big .ar{font-family:var(--ar);font-size:40px;color:var(--accent);line-height:1.6}
+.big .score{font-size:15px;color:var(--muted)}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;font-weight:600}
+.field select{font:inherit;font-size:14px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+
+@media (prefers-reduced-motion:reduce){.mic.on::after{animation:none}.card,.card .ar,.prog i{transition:none}}
+@media (max-width:560px){
+  body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  .card{padding:10px 6px;border-radius:12px}
+  .card .ar{font-size:23px}
+  .intro .card .ar{font-size:21px}
+  .card .en{font-size:11px}
+  .card.current{transform:scale(1.2)}
+  .legend{display:none}
+  .bar{padding-top:10px}
+  .bar .in{gap:12px}
+  .mic{width:58px;height:58px}
+  .side{gap:6px}
+  .stats{gap:8px;font-size:12px}
+  .stats .lbl{display:none}
+  .btn .t{display:none}
+  .btn{padding:7px 9px}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <h1>The 99 Names <span class="ar">أَسْمَاءُ ٱللَّهِ ٱلْحُسْنَىٰ</span></h1>
+      <button class="iconbtn" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="toolbar">
+      <button class="chip" id="hideBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Memorize mode</button>
+      <button class="chip" id="drillBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Drill weak names <span class="badge" id="weakN">0</span></button>
+      <button class="chip" id="openProg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="drillbar" id="drillbar" hidden><span id="drillTxt"></span><button class="btn" id="exitDrill">Back to full recitation</button></div>
+    <div id="warn" class="warn" hidden></div>
+  </header>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--gold)"></i>Reciting now</span>
+    <span><i class="dot" style="background:var(--accent)"></i>Recognized</span>
+    <span><i class="dot" style="background:var(--bad)"></i>Check pronunciation</span>
+    <span><i class="dot" style="background:var(--skip)"></i>Skipped</span>
+    <span><i class="dot" style="background:var(--accent);border-radius:50%"></i>Corner dot: mastery from past sessions</span>
+  </div>
+  <div class="intro" id="intro"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="bar">
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="in">
+    <button class="mic" id="mic" aria-label="Start reciting">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+    </button>
+    <div class="mid">
+      <div class="status" id="status"></div>
+      <div class="heard" id="heard"><i>…</i></div>
+    </div>
+    <div class="side">
+      <div class="stats"><span style="color:var(--accent)"><b id="cOk">0</b><span class="lbl"> correct</span></span><span style="color:var(--bad)"><b id="cBad">0</b><span class="lbl"> to review</span></span><span style="color:var(--muted)"><b id="cSkip">0</b><span class="lbl"> skipped</span></span></div>
+      <div class="btns">
+        <button class="btn" id="back" aria-label="Step back one word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="t">Back</span></button>
+        <button class="btn" id="reset" aria-label="Start over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Start over</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="dProg"><div class="dlg" id="progBody"></div></dialog>
+<dialog id="dDone"><div class="dlg" id="doneBody"></div></dialog>
+<dialog id="dSet"><div class="dlg">
+  <h2>Settings <button class="iconbtn" data-close aria-label="Close">✕</button></h2>
+  <div class="field"><label for="lang">Recognition accent</label>
+    <select id="lang">
+      <option value="ar-SA">Arabic (Saudi)</option>
+      <option value="ar-LB">Arabic (Lebanon)</option>
+      <option value="ar-EG">Arabic (Egypt)</option>
+      <option value="ar-JO">Arabic (Jordan)</option>
+      <option value="ar-AE">Arabic (UAE)</option>
+    </select></div>
+  <div class="field"><label for="theme">Appearance</label>
+    <select id="theme"><option value="">Match system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+  <label class="switch">Vibrate on a flagged name (phones) <input type="checkbox" id="vibe"></label>
+  <label class="switch">Include the opening (<span class="arx">أَعُوذُ</span> and <span class="arx">بِسْمِ ٱللَّهِ</span>) <input type="checkbox" id="useIntro"></label>
+  <p class="muted">Progress is saved in this browser on this device. Tip: in Chrome or Safari on your phone, use “Add to Home Screen” to open it full-screen like an app.</p>
+</div></dialog>
+
+<script>
+const INTRO = [
+  ["أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَانِ ٱلرَّجِيمِ","I seek refuge in Allah from the accursed Shaytan"],
+  ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ","In the name of Allah, the Entirely Merciful, the Especially Merciful"]
+];
+const NAMES = `ٱلرَّحْمَٰنُ|The Entirely Merciful
+ٱلرَّحِيمُ|The Especially Merciful
+ٱلْمَلِكُ|The Sovereign Lord
+ٱلْقُدُّوسُ|The Holy
+ٱلسَّلَامُ|The Source of Peace
+ٱلْمُؤْمِنُ|The Guardian of Faith
+ٱلْمُهَيْمِنُ|The Protector
+ٱلْعَزِيزُ|The Mighty
+ٱلْجَبَّارُ|The Compeller
+ٱلْمُتَكَبِّرُ|The Majestic
+ٱلْخَالِقُ|The Creator
+ٱلْبَارِئُ|The Evolver
+ٱلْمُصَوِّرُ|The Fashioner
+ٱلْغَفَّارُ|The Forgiver
+ٱلْقَهَّارُ|The Subduer
+ٱلْوَهَّابُ|The Bestower
+ٱلرَّزَّاقُ|The Provider
+ٱلْفَتَّاحُ|The Opener
+ٱلْعَلِيمُ|The All-Knowing
+ٱلْقَابِضُ|The Withholder
+ٱلْبَاسِطُ|The Expander
+ٱلْخَافِضُ|The Abaser
+ٱلرَّافِعُ|The Exalter
+ٱلْمُعِزُّ|The Bestower of Honors
+ٱلْمُذِلُّ|The Humiliator
+ٱلسَّمِيعُ|The All-Hearing
+ٱلْبَصِيرُ|The All-Seeing
+ٱلْحَكَمُ|The Judge
+ٱلْعَدْلُ|The Just
+ٱللَّطِيفُ|The Subtle One
+ٱلْخَبِيرُ|The All-Aware
+ٱلْحَلِيمُ|The Forbearing
+ٱلْعَظِيمُ|The Magnificent
+ٱلْغَفُورُ|The Forgiving
+ٱلشَّكُورُ|The Appreciative
+ٱلْعَلِيُّ|The Most High
+ٱلْكَبِيرُ|The Most Great
+ٱلْحَفِيظُ|The Preserver
+ٱلْمُقِيتُ|The Sustainer
+ٱلْحَسِيبُ|The Reckoner
+ٱلْجَلِيلُ|The Sublime
+ٱلْكَرِيمُ|The Generous
+ٱلرَّقِيبُ|The Watchful
+ٱلْمُجِيبُ|The Responsive
+ٱلْوَاسِعُ|The All-Encompassing
+ٱلْحَكِيمُ|The Wise
+ٱلْوَدُودُ|The Loving
+ٱلْمَجِيدُ|The Most Glorious
+ٱلْبَاعِثُ|The Resurrector
+ٱلشَّهِيدُ|The Witness
+ٱلْحَقُّ|The Truth
+ٱلْوَكِيلُ|The Trustee
+ٱلْقَوِيُّ|The Strong
+ٱلْمَتِينُ|The Firm
+ٱلْوَلِيُّ|The Friend
+ٱلْحَمِيدُ|The Praiseworthy
+ٱلْمُحْصِي|The Counter
+ٱلْمُبْدِئُ|The Originator
+ٱلْمُعِيدُ|The Restorer
+ٱلْمُحْيِي|The Giver of Life
+ٱلْمُمِيتُ|The Creator of Death
+ٱلْحَيُّ|The Ever-Living
+ٱلْقَيُّومُ|The Self-Subsisting
+ٱلْوَاجِدُ|The Perceiver
+ٱلْمَاجِدُ|The Illustrious
+ٱلْوَاحِدُ|The One
+ٱلْأَحَدُ|The Unique
+ٱلصَّمَدُ|The Eternal
+ٱلْقَادِرُ|The Able
+ٱلْمُقْتَدِرُ|The Powerful
+ٱلْمُقَدِّمُ|The Expediter
+ٱلْمُؤَخِّرُ|The Delayer
+ٱلْأَوَّلُ|The First
+ٱلْآخِرُ|The Last
+ٱلظَّاهِرُ|The Manifest
+ٱلْبَاطِنُ|The Hidden
+ٱلْوَالِي|The Governor
+ٱلْمُتَعَالِي|The Most Exalted
+ٱلْبَرُّ|The Source of Goodness
+ٱلتَّوَّابُ|The Ever-Relenting
+ٱلْمُنْتَقِمُ|The Avenger
+ٱلْعَفُوُّ|The Pardoner
+ٱلرَّؤُوفُ|The Compassionate
+مَالِكُ ٱلْمُلْكِ|The Owner of Sovereignty
+ذُو ٱلْجَلَالِ وَٱلْإِكْرَامِ|Lord of Majesty and Bounty
+ٱلْمُقْسِطُ|The Equitable
+ٱلْجَامِعُ|The Gatherer
+ٱلْغَنِيُّ|The Self-Sufficient
+ٱلْمُغْنِي|The Enricher
+ٱلْمَانِعُ|The Preventer
+ٱلضَّارُّ|The Distresser
+ٱلنَّافِعُ|The Benefactor
+ٱلنُّورُ|The Light
+ٱلْهَادِي|The Guide
+ٱلْبَدِيعُ|The Incomparable
+ٱلْبَاقِي|The Everlasting
+ٱلْوَارِثُ|The Heir
+ٱلرَّشِيدُ|The Guide to the Right Path
+ٱلصَّبُورُ|The Patient`.split("\n").map(l=>l.split("|"));
+const $=id=>document.getElementById(id);
+
+/* ---------- Storage (safe) ---------- */
+const KEY="ahr.v2";
+let db={names:{},sessions:[],days:{},cur:null,set:{}};
+try{ Object.assign(db,JSON.parse(localStorage.getItem(KEY))||{}); }catch(_){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(_){} }
+const S=Object.assign({lang:"ar-SA",hide:false,theme:"",vibe:true,intro:true},db.set); db.set=S;
+const dayKey=t=>new Date(t).toLocaleDateString("en-CA");
+
+/* ---------- Arabic normalisation & matching ---------- */
+function norm(s){
+  return s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,"")
+    .replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^ء-ي\s]/g," ").trim();
+}
+function core(t){
+  if(t.length>4 && t.startsWith("وال")) t=t.slice(1);
+  if(t.length>4 && t.startsWith("يال")) t=t.slice(1);   // "يالرحمن"
+  if(t.length>3 && t.startsWith("ال")) t=t.slice(2);
+  if(t.length>4 && t.startsWith("يا")) t=t.slice(2);    // "يارحمن"
+  return t;
+}
+// spelling-tolerant form: drop hamza, collapse doubled letters, fold letters the engine confuses
+function loose(t){ return t.replace(/ء/g,"").replace(/ظ/g,"ض").replace(/ذ/g,"ز").replace(/ث/g,"س").replace(/(.)\1+/g,"$1"); }
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i];
+    for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    p=c; }
+  return p[n];
+}
+function score(a,b){ if(a===b) return 1; const la=loose(a),lb=loose(b); if(la===lb) return 1; return 1-lev(la,lb)/Math.max(la.length,lb.length,1); }
+// rare names the speech engine consistently writes as a more common word: accept those spellings for that name only
+const ALIAS={"مقيت":["مكيت","مقيط","مكيط","المكيت"]};
+// consonant skeleton with letters the engine swaps folded together (ق/ك, ط/ت, ص/س) and long vowels dropped
+function skel(t){ return loose(t).replace(/ق/g,"ك").replace(/ط/g,"ت").replace(/ص/g,"س").replace(/[اوي]/g,"").replace(/(.)\1+/g,"$1"); }
+let SKEL=null;
+// a skeleton match is only trusted when no other word in the recitation shares that skeleton (keeps ٱلْمَجِيدُ/ٱلْمَاجِدُ, ٱلْحَكَمُ/ٱلْحَكِيمُ, ٱلْغَفُورُ/ٱلْغَفَّارُ strict)
+function skelUnique(c){
+  if(!SKEL){ SKEL={}; tokens.forEach(t=>{ const k=skel(t.c); (SKEL[k]||(SKEL[k]=new Set())).add(t.c); }); }
+  const k=skel(c); return k.length>=3 && SKEL[k] && SKEL[k].size===1;
+}
+function isOk(w,c){
+  const s=score(w,c); if(s===1 || (c.length>=6 && s>=0.83)) return true;
+  const a=ALIAS[c]; if(a && a.some(x=>loose(x)===loose(w))) return true;
+  return skelUnique(c) && skel(w)===skel(c);
+}
+// words commonly said between names that should never count as a mistake
+const STOP=new Set(["الله","له","هو","الذي","لذي","لا","اله","الا","جل","جلاله","سبحانه","تعالي","عز","وجل","و","يا","اللهم","امين","سبحان","هوالله"].map(norm));
+
+/* ---------- Build cards & token stream ---------- */
+const items=[], tokens=[];
+function addItem(ar,en,num,host){
+  const idx=items.length;
+  const el=document.createElement("div"); el.className="card"; el.tabIndex=0; el.setAttribute("role","button");
+  const words=ar.split(/\s+/);
+  const spans=words.map(w=>{const s=document.createElement("span");s.className="w";s.textContent=w;return s;});
+  const arEl=document.createElement("span"); arEl.className="ar"; arEl.lang="ar";
+  spans.forEach((s,i)=>{ if(i) arEl.append(" "); arEl.append(s); });
+  if(num){ el.insertAdjacentHTML("beforeend",`<span class="n">${num}</span><span class="m"></span>`); }
+  el.append(arEl);
+  const enEl=document.createElement("span"); enEl.className="en"; enEl.textContent=en; el.append(enEl);
+  host.append(el);
+  const item={el,tok:[],num,ar,en,mEl:el.querySelector(".m")};
+  words.forEach((w,i)=>{ item.tok.push(tokens.length); tokens.push({item:idx,span:spans[i],c:core(norm(w)),state:null}); });
+  items.push(item);
+  const jump=()=>{ const j=order.indexOf(item.tok[0]); if(j<0) return; ptr=j; retryFrom=j; focus=-1; el.blur(); render(); setStatus(`Starting from ${num?"name "+num:"the opening"}`); };
+  // while reciting, a single tap does nothing (stray clicks used to send the pointer back); double-tap to restart from a name
+  el.addEventListener("click",()=>{ if(listening){ el.blur(); setStatus("While reciting, double-tap a name to restart from it"); } else jump(); });
+  el.addEventListener("dblclick",jump);
+  el.addEventListener("keydown",e=>{ if(!listening && e.key==="Enter"){e.preventDefault();jump();} });
+}
+INTRO.forEach(([a,e])=>addItem(a,e,0,$("intro")));
+NAMES.forEach(([a,e],i)=>addItem(a,e,i+1,$("grid")));
+const byNum=n=>items.find(it=>it.num===n);
+
+/* ---------- Session state ---------- */
+let mode="full", drill=[], order=[], ptr=0, started=null, credited=0, finished=false, retryFrom=Infinity, focus=-1;
+function inSession(it){ return mode==="full" ? (it.num>0 || S.intro) : drill.includes(it.num); }
+function buildOrder(){ order=[]; items.forEach(it=>{ const on=inSession(it); it.el.classList.toggle("off",!on); if(on) order.push(...it.tok); }); }
+const T=j=>tokens[order[j]];
+function itemStatus(it){
+  const st=it.tok.map(k=>tokens[k].state);
+  if(st.includes("bad")) return "bad";
+  if(st.includes("skip")) return "skip";
+  if(st.every(s=>s==="ok")) return "ok";
+  return null;
+}
+function commitSession(completed){
+  if(!started) return;
+  let ok=0,bad=0,skip=0,total=0;
+  items.forEach(it=>{
+    if(!it.num || !inSession(it)) return; total++;
+    const s=itemStatus(it); if(!s) return;
+    if(s==="ok") ok++; else if(s==="bad") bad++; else skip++;
+    const r=db.names[it.num]||(db.names[it.num]={h:""});
+    r.h=(r.h+s[0]).slice(-5);
+  });
+  if(ok+bad+skip) db.sessions.push({t:started,d:Date.now()-started,ok,bad,skip,total,mode,done:!!completed});
+  db.sessions=db.sessions.slice(-300);
+  started=null; save();
+}
+function newSession(m,list){
+  commitSession(false);
+  mode=m; drill=list||[];
+  tokens.forEach(t=>t.state=null); tokens.forEach((_,i)=>paint(i));
+  ptr=0; credited=0; finished=false; retryFrom=Infinity; focus=-1; buildOrder(); render(); refreshMeta();
+  heard.innerHTML="<i>…</i>";
+  if(mode==="drill") setStatus(`Drill: recite the ${drill.length} highlighted names in order`);
+  else setStatus(listening?`Listening… begin with ${openWord()}`:`Tap the microphone and begin with ${openWord()}`);
+  window.scrollTo({top:0});
+}
+const openWord=()=>S.intro?`<span class="arx" lang="ar">أَعُوذُ بِٱللَّهِ</span>`:`<span class="arx" lang="ar">ٱلرَّحْمَٰنُ</span>`;
+
+/* ---------- Matching ---------- */
+function consume(word){
+  const nw=norm(word), w=core(nw); if(!w || ptr>order.length) return;
+  if(!started) started=Date.now();
+  // names already recognised are never re-checked unless you restarted from them on purpose
+  while(ptr<order.length && ptr<retryFrom && T(ptr).state==="ok") ptr++;
+  // 1. expected word
+  if(ptr<order.length && isOk(w,T(ptr).c)){ setTok(ptr,"ok"); ptr++; return after(); }
+  // 2. engine repeating the word just recognised
+  if(ptr>0 && T(ptr-1).state==="ok" && isOk(w,T(ptr-1).c)) return;
+  // 3. re-saying a recently flagged / skipped word fixes it
+  for(let k=ptr-1;k>=Math.max(0,ptr-8);k--){
+    const t=T(k); if((t.state==="bad"||t.state==="skip") && isOk(w,t.c)){ setTok(k,"ok"); return after(); }
+  }
+  if(ptr>=order.length) return;
+  // 4. jumped ahead (skipped names)
+  for(let j=1;j<=8 && ptr+j<order.length;j++){
+    const c=T(ptr+j).c; if(j>2 && c.length<3) continue;
+    if(isOk(w,c)){ for(let q=0;q<j;q++) setTok(ptr+q,"skip"); setTok(ptr+j,"ok"); ptr+=j+1; return after(); }
+  }
+  // 5. filler words between names
+  if(STOP.has(nw)||STOP.has(w)) return;
+  // 6. close-but-wrong attempt
+  const s0=score(w,T(ptr).c), s1=ptr+1<order.length?score(w,T(ptr+1).c):0;
+  if(s0>=0.5 && s0>=s1){ setTok(ptr,"bad"); ptr++; buzz(); }
+  else if(s1>=0.7){ setTok(ptr,"skip"); setTok(ptr+1,"bad"); ptr+=2; buzz(); }
+  else return; // unrelated noise
+  after();
+}
+function buzz(){ if(S.vibe) try{ navigator.vibrate?.(35); }catch(_){} }
+// a name already recognised stays green; it can only be re-graded after you deliberately restart from it
+function setTok(j,s){ const t=T(j); if(t.state==="ok" && s!=="ok" && j<retryFrom) return; t.state=s; paint(order[j]);
+  // after a mistake the highlight stays on the name you are still saying, until a name is recognised
+  if(s==="bad") focus=t.item; else if(s==="ok") focus=-1; }
+function paint(i){ const t=tokens[i]; t.span.classList.toggle("bad",t.state==="bad"); t.span.classList.toggle("skip",t.state==="skip"); }
+function after(){
+  render();
+  if(ptr>=order.length){ const done=order.length; setTimeout(()=>{ if(ptr>=done) finish(); },500); }
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const cur=focus>=0?focus:(ptr<order.length?T(ptr).item:-1);
+  let ok=0,bad=0,skip=0,total=0;
+  items.forEach((it,i)=>{
+    if(!inSession(it)){ it.el.classList.remove("current","ok","bad","skip"); return; }
+    const s=itemStatus(it);
+    it.el.classList.toggle("bad",s==="bad"); it.el.classList.toggle("skip",s==="skip");
+    it.el.classList.toggle("ok",s==="ok"); it.el.classList.toggle("current",i===cur);
+    if(it.num){ total++; if(s==="bad") bad++; else if(s==="skip") skip++; else if(s==="ok") ok++; }
+  });
+  cOk.textContent=ok; cBad.textContent=bad; cSkip.textContent=skip;
+  $("progFill").style.width=(order.length?Math.min(ptr,order.length)/order.length*100:0)+"%";
+  if(ok>credited){ const k=dayKey(Date.now()); db.days[k]=(db.days[k]||0)+(ok-credited); credited=ok; refreshMeta(); }
+  if(cur>=0 && listening){
+    const r=items[cur].el.getBoundingClientRect();
+    if(r.top<70||r.bottom>innerHeight-150) items[cur].el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+  }
+  db.cur={mode,drill,ptr,started,credited,st:tokens.map(t=>t.state?t.state[0]:"-").join("")}; save();
+}
+
+/* ---------- Progress, streaks, mastery ---------- */
+function streak(){
+  const has=k=>(db.days[k]||0)>0; const d=new Date(); let n=0;
+  if(!has(dayKey(d))) d.setDate(d.getDate()-1);
+  while(has(dayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function mastery(num){
+  const h=(db.names[num]||{}).h||""; if(!h) return "";
+  if(h.at(-1)!=="o") return "weak";
+  return h.length>=3 && h.slice(-3)==="ooo" ? "good" : "mid";
+}
+function weakList(){
+  return Object.entries(db.names).map(([n,r])=>({num:+n,h:r.h,miss:[...r.h].filter(c=>c!=="o").length}))
+    .filter(x=>x.h && (x.h.at(-1)!=="o" || x.miss>=2))
+    .sort((a,b)=>(b.h.at(-1)!=="o")-(a.h.at(-1)!=="o") || b.miss-a.miss || a.num-b.num);
+}
+function refreshMeta(){
+  items.forEach(it=>{ if(it.mEl) it.mEl.className="m "+mastery(it.num); });
+  const weak=weakList(), st=streak(), today=db.days[dayKey(Date.now())]||0;
+  const mastered=items.filter(it=>it.num&&mastery(it.num)==="good").length;
+  $("weakN").textContent=weak.length; $("drillBtn").disabled=!weak.length; $("drillBtn").setAttribute("aria-pressed",mode==="drill");
+  $("summary").innerHTML=`<span><b>${st}</b> day streak</span><span><b>${today}</b> recited today</span><span><b>${mastered}</b>/99 mastered</span>`;
+  $("drillbar").hidden=mode!=="drill";
+  $("intro").hidden=mode==="drill"||!S.intro;
+  if(mode==="drill") $("drillTxt").textContent=`Drilling ${drill.length} name${drill.length>1?"s":""} you found difficult`;
+}
+const hist=h=>`<span class="hist">${[...h].map(c=>`<i class="${c==="o"?"":c}"></i>`).join("")}</span>`;
+function openProgress(){
+  const weak=weakList(), full=db.sessions.filter(s=>s.mode==="full"&&s.done);
+  const best=full.reduce((m,s)=>Math.max(m,s.ok),0);
+  const mastered=items.filter(it=>it.num&&mastery(it.num)==="good").length;
+  const days=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return {k:dayKey(d),l:d.toLocaleDateString(undefined,{weekday:"narrow"})}; });
+  const mx=Math.max(1,...days.map(d=>db.days[d.k]||0));
+  $("progBody").innerHTML=`
+    <h2>Your progress <button class="iconbtn" data-close aria-label="Close">✕</button></h2>
+    <div class="tiles">
+      <div class="tile"><b>${streak()}</b><span>day streak</span></div>
+      <div class="tile"><b>${db.sessions.length}</b><span>sessions</span></div>
+      <div class="tile"><b>${best?best+"/99":"–"}</b><span>best full run</span></div>
+      <div class="tile"><b>${mastered}</b><span>mastered</span></div>
+    </div>
+    <div><h3>Names recited correctly, last 7 days</h3>
+      <div class="week">${days.map(d=>{const v=db.days[d.k]||0;return `<div><span>${v||""}</span><i class="${v?"":"zero"}" style="height:${v?Math.max(6,v/mx*64):3}px"></i>${d.l}</div>`}).join("")}</div></div>
+    <div><h3>Names to work on</h3>
+      ${weak.length?`<div class="weak">${weak.slice(0,24).map(x=>`<div><span class="ar" lang="ar">${byNum(x.num).ar}</span>${hist(x.h)}</div>`).join("")}</div>`
+        :`<p class="muted">Nothing flagged yet. Complete a recitation and any names that were missed or mispronounced will collect here.</p>`}
+    </div>
+    <p class="muted">A name counts as mastered after three correct recitations in a row. Squares show the last five attempts: green correct, red flagged, grey skipped.</p>
+    <div class="row">
+      <button class="btn" id="clearH">Clear history</button>
+      <button class="btn primary" id="drillFromProg" ${weak.length?"":"disabled"}>Drill these ${weak.length||""}</button>
+    </div>`;
+  $("drillFromProg").onclick=()=>{ $("dProg").close(); startDrill(); };
+  const c=$("clearH"); c.onclick=()=>{
+    if(c.dataset.sure){ db.names={}; db.sessions=[]; db.days={}; save(); refreshMeta(); openProgress(); }
+    else { c.dataset.sure=1; c.textContent="Tap again to erase all history"; c.style.color="var(--bad)"; }
+  };
+  if(!$("dProg").open) $("dProg").showModal();
+}
+function startDrill(){ const w=weakList().map(x=>x.num).sort((a,b)=>a-b); if(w.length) newSession("drill",w); }
+
+function finish(){
+  if(finished) return; finished=true;
+  const flagged=items.filter(it=>it.num&&inSession(it)&&itemStatus(it)!=="ok");
+  const total=items.filter(it=>it.num&&inSession(it)).length, ok=total-flagged.length;
+  const mins=started?Math.max(1,Math.round((Date.now()-started)/60000)):0;
+  commitSession(true); refreshMeta();
+  if(listening) stop(true);
+  $("doneBody").innerHTML=`
+    <div class="big"><span class="ar" lang="ar">${ok===total?"مَا شَاءَ ٱللَّهُ":"بَارَكَ ٱللَّهُ فِيكَ"}</span>
+      <span class="score"><b style="color:var(--ink);font-size:20px">${ok}/${total}</b> recognized${mins?` · ${mins} min`:""} · ${streak()} day streak</span></div>
+    ${flagged.length?`<div><h3>Review these</h3><div class="weak">${flagged.map(it=>`<div><span class="ar" lang="ar">${it.ar}</span><span class="muted" style="font-size:11px;direction:ltr">${it.num}</span></div>`).join("")}</div></div>`:""}
+    <div class="row">
+      <button class="btn" id="again">Recite all again</button>
+      ${flagged.length?`<button class="btn primary" id="drillNow">Drill these ${flagged.length}</button>`:""}
+    </div>`;
+  $("again").onclick=()=>{ $("dDone").close(); newSession("full"); };
+  if(flagged.length) $("drillNow").onclick=()=>{ $("dDone").close(); newSession("drill",flagged.map(it=>it.num)); };
+  $("dDone").showModal();
+  setStatus("Complete. Review any names underlined in red.");
+}
+
+/* ---------- Speech recognition ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=$("mic"), statusEl=$("status"), heard=$("heard"), cOk=$("cOk"), cBad=$("cBad"), cSkip=$("cSkip");
+function setStatus(h){ statusEl.innerHTML=h; }
+let rec=null, listening=false, done={}, prev={}, wake=null;
+
+if(!SR){
+  const w=$("warn"); w.hidden=false;
+  w.textContent="This browser has no speech recognition. Open this file in Google Chrome or Safari (desktop or phone) and allow the microphone.";
+  mic.disabled=true; mic.style.opacity=.4;
+}
+function lockScreen(){ if(listening) navigator.wakeLock?.request("screen").then(l=>wake=l).catch(()=>{}); }
+function start(){
+  if(ptr>=order.length) newSession(mode,drill);
+  rec=new SR(); rec.lang=S.lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+  done={}; prev={};
+  rec.onresult=e=>{
+    let live="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i], words=r[0].transcript.trim().split(/\s+/).filter(Boolean);
+      let upto;
+      if(r.isFinal) upto=words.length;
+      else { // only commit interim words that stayed the same across two updates (engine stops revising them)
+        const p=prev[i]||[]; let s=0; while(s<words.length-1 && s<p.length && p[s]===words[s]) s++;
+        upto=s; prev[i]=words;
+      }
+      const d=done[i]||0;
+      for(let k=d;k<upto;k++) consume(words[k]);
+      done[i]=Math.max(d,upto);
+      live+=" "+r[0].transcript;
+    }
+    heard.textContent=live.trim().split(/\s+/).slice(-8).join(" ")||"…";
+  };
+  rec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ stop(); setStatus("Microphone blocked. Allow mic access for this page, then try again."); }
+    else if(e.error==="network"){ stop(); setStatus("Speech recognition needs an internet connection."); }
+  };
+  rec.onend=()=>{ if(listening){ done={}; prev={}; try{ rec.start(); }catch(_){ setTimeout(()=>{ try{ listening&&rec.start(); }catch(_){} },300); } } };
+  try{ rec.start(); }catch(_){}
+  listening=true; mic.classList.add("on"); mic.setAttribute("aria-label","Stop");
+  setStatus(ptr===0?`Listening… begin with ${mode==="drill"?`<span class="arx" lang="ar">${items[T(0).item].ar}</span>`:openWord()}`:"Listening… recite at a steady pace");
+  lockScreen(); render();
+}
+function stop(quiet){
+  listening=false; mic.classList.remove("on"); mic.setAttribute("aria-label","Start reciting");
+  try{ rec&&rec.stop(); }catch(_){}
+  wake?.release?.().catch(()=>{}); wake=null;
+  if(!quiet) setStatus("Paused. Tap the microphone to continue.");
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") lockScreen(); });
+mic.onclick=()=>listening?stop():start();
+
+/* ---------- Controls ---------- */
+$("reset").onclick=()=>newSession(mode,drill);
+$("back").onclick=()=>{ if(ptr>0){ focus=-1; ptr--; T(ptr).state=null; paint(order[ptr]); render(); setStatus("Stepped back one word"); } };
+$("drillBtn").onclick=()=>mode==="drill"?newSession("full"):startDrill();
+$("exitDrill").onclick=()=>newSession("full");
+$("openProg").onclick=openProgress;
+$("openSet").onclick=()=>$("dSet").showModal();
+document.addEventListener("click",e=>{ const d=e.target.closest("[data-close]"); if(d) d.closest("dialog").close(); });
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{ if(e.target===d) d.close(); }));
+function applyHide(){ document.body.classList.toggle("hide",S.hide); $("hideBtn").setAttribute("aria-pressed",S.hide); }
+function applyTheme(){ if(S.theme) document.documentElement.dataset.theme=S.theme; else delete document.documentElement.dataset.theme; }
+$("hideBtn").onclick=()=>{ S.hide=!S.hide; applyHide(); save(); };
+$("lang").value=S.lang; $("lang").onchange=e=>{ S.lang=e.target.value; save(); if(listening){ stop(true); start(); } };
+$("theme").value=S.theme; $("theme").onchange=e=>{ S.theme=e.target.value; applyTheme(); save(); };
+$("vibe").checked=S.vibe; $("vibe").onchange=e=>{ S.vibe=e.target.checked; save(); };
+$("useIntro").checked=S.intro; $("useIntro").onchange=e=>{ S.intro=e.target.checked; save(); if(mode==="full") newSession("full"); };
+applyHide(); applyTheme();
+
+/* ---------- Restore an unfinished session ---------- */
+(function restore(){
+  const c=db.cur;
+  // always open fresh; an unfinished session from last time is saved to your history first
+  if(c && c.st && c.st.length===tokens.length && c.started){
+    mode=c.mode||"full"; drill=c.drill||[];
+    const map={o:"ok",b:"bad",s:"skip"};
+    [...c.st].forEach((ch,i)=>{ tokens[i].state=map[ch]||null; });
+    buildOrder(); started=c.started; commitSession(false);
+    tokens.forEach(t=>t.state=null);
+  }
+  mode="full"; drill=[]; db.cur=null; save();
+  buildOrder(); render(); refreshMeta(); setStatus(`Tap the microphone and begin with ${openWord()}`);
+})();
+window.__feed=t=>t.split(/\s+/).forEach(consume); // for testing
+</script>
+</body>
+</html>
