@@ -452,33 +452,46 @@ function newSession(m,list){
 const openWord=()=>S.intro?`<span class="arx" lang="ar">أَعُوذُ بِٱللَّهِ</span>`:`<span class="arx" lang="ar">ٱلرَّحْمَٰنُ</span>`;
 
 /* ---------- Matching ---------- */
-function consume(word){
+// replay=true: a word the speech engine corrected after it was first heard. It may fix or advance, never flag.
+function consume(word,replay){
   const nw=norm(word), w=core(nw); if(!w || ptr>order.length) return;
   if(!started) started=Date.now();
   // names already recognised are never re-checked unless you restarted from them on purpose
   while(ptr<order.length && ptr<retryFrom && T(ptr).state==="ok") ptr++;
-  // 1. expected word
-  if(ptr<order.length && isOk(w,T(ptr).c)){ setTok(ptr,"ok"); ptr++; return after(); }
-  // 2. engine repeating the word just recognised
-  if(ptr>0 && T(ptr-1).state==="ok" && isOk(w,T(ptr-1).c)) return;
-  // 3. re-saying a recently flagged / skipped word fixes it
-  for(let k=ptr-1;k>=Math.max(0,ptr-8);k--){
-    const t=T(k); if((t.state==="bad"||t.state==="skip") && isOk(w,t.c)){ setTok(k,"ok"); return after(); }
-  }
-  if(ptr>=order.length) return;
-  // 4. jumped ahead (skipped names)
-  for(let j=1;j<=8 && ptr+j<order.length;j++){
-    const c=T(ptr+j).c; if(j>2 && c.length<3) continue;
-    if(isOk(w,c)){ for(let q=0;q<j;q++) setTok(ptr+q,"skip"); setTok(ptr+j,"ok"); ptr+=j+1; return after(); }
-  }
+  if(match(w,replay)) return;
+  // the engine sometimes glues "و" / "ف" onto a name ("وعفو"): try once more without it
+  const w2=(/^[وف]/.test(nw) && nw.length>=4) ? core(nw.slice(1)) : "";
+  if(w2.length>=3 && w2!==w && match(w2,replay)) return;
+  if(replay || ptr>=order.length) return;
   // 5. filler words between names
-  if(STOP.has(nw)||STOP.has(w)) return;
+  if(STOP.has(nw)||STOP.has(w)||(w2&&STOP.has(w2))) return;
   // 6. close-but-wrong attempt
-  const s0=score(w,T(ptr).c), s1=ptr+1<order.length?score(w,T(ptr+1).c):0;
+  const sc=c=>Math.max(score(w,c),w2?score(w2,c):0);
+  const s0=sc(T(ptr).c), s1=ptr+1<order.length?sc(T(ptr+1).c):0;
   if(s0>=0.5 && s0>=s1){ setTok(ptr,"bad"); ptr++; buzz(); }
   else if(s1>=0.7){ setTok(ptr,"skip"); setTok(ptr+1,"bad"); ptr+=2; buzz(); }
   else return; // unrelated noise
   after();
+}
+// steps 1-4; true when the word was dealt with
+function match(w,replay){
+  // 1. expected word
+  if(ptr<order.length && isOk(w,T(ptr).c)){ setTok(ptr,"ok"); ptr++; after(); return true; }
+  // 2. engine repeating the word just recognised
+  if(ptr>0 && T(ptr-1).state==="ok" && isOk(w,T(ptr-1).c)) return true;
+  // a corrected word that was already recognised a moment ago
+  if(replay) for(let k=ptr-1;k>=Math.max(0,ptr-8);k--){ const t=T(k); if(t.state==="ok" && isOk(w,t.c)) return true; }
+  // 3. re-saying a recently flagged / skipped word fixes it
+  for(let k=ptr-1;k>=Math.max(0,ptr-8);k--){
+    const t=T(k); if((t.state==="bad"||t.state==="skip") && isOk(w,t.c)){ setTok(k,"ok"); after(); return true; }
+  }
+  if(replay || ptr>=order.length) return false;
+  // 4. jumped ahead (skipped names)
+  for(let j=1;j<=8 && ptr+j<order.length;j++){
+    const c=T(ptr+j).c; if(j>2 && c.length<3) continue;
+    if(isOk(w,c)){ for(let q=0;q<j;q++) setTok(ptr+q,"skip"); setTok(ptr+j,"ok"); ptr+=j+1; after(); return true; }
+  }
+  return false;
 }
 function buzz(){ if(S.vibe) try{ navigator.vibrate?.(35); }catch(_){} }
 // a name already recognised stays green; it can only be re-graded after you deliberately restart from it
@@ -599,7 +612,10 @@ function finish(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$("mic"), statusEl=$("status"), heard=$("heard"), cOk=$("cOk"), cBad=$("cBad"), cSkip=$("cSkip");
 function setStatus(h){ statusEl.innerHTML=h; }
-let rec=null, listening=false, done={}, prev={}, wake=null;
+let rec=null, listening=false, wake=null;
+// recogniser upkeep: each (re)start gets a fresh engine; a watchdog replaces one that goes quiet
+let gen=0, born=0, lastNew=0, lastLive="", pending=false, fails=0, netErr=0, again=null, refreshing=0;
+const STALL=7000, AGE_PAUSE=60000, AGE_MAX=120000;
 
 if(!SR){
   const w=$("warn"); w.hidden=false;
@@ -607,39 +623,67 @@ if(!SR){
   mic.disabled=true; mic.style.opacity=.4;
 }
 function lockScreen(){ if(listening) navigator.wakeLock?.request("screen").then(l=>wake=l).catch(()=>{}); }
+function spawn(){
+  clearTimeout(again); again=null; refreshing=0;
+  if(rec){ const old=rec; rec=null; try{ old.abort(); }catch(_){} }
+  const g=++gen, r=new SR(); r.lang=S.lang; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+  const said={}, prev={}, fin={};   // per engine: words already counted for each result
+  r.onstart=()=>{ if(g===gen) lastNew=Date.now(); };
+  r.onresult=e=>{
+    if(g!==gen) return;
+    let live="", open=false;
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const res=e.results[i], words=res[0].transcript.trim().split(/\s+/).filter(Boolean), got=said[i]||(said[i]=[]);
+      if(res.isFinal){
+        if(!fin[i]){ fin[i]=1;
+          // the engine may have corrected words it showed earlier ("ما لك" → "مالك"): look again at those, then count the rest
+          let s=0; while(s<got.length && s<words.length && got[s]===words[s]) s++;
+          for(let k=s;k<words.length;k++) consume(words[k],k<got.length);
+          said[i]=words.slice();
+        }
+      } else { open=true; // only commit interim words that stayed the same across two updates (engine stops revising them)
+        const p=prev[i]||[]; let s=0; while(s<words.length-1 && s<p.length && p[s]===words[s]) s++;
+        prev[i]=words;
+        for(let k=got.length;k<s;k++){ consume(words[k]); got.push(words[k]); }
+      }
+      live+=" "+res[0].transcript;
+    }
+    live=live.trim();
+    if(live && live!==lastLive){ lastLive=live; lastNew=Date.now(); fails=0; netErr=0; }
+    pending=open;
+    heard.textContent=live.split(/\s+/).slice(-8).join(" ")||"…";
+  };
+  r.onerror=e=>{
+    if(g!==gen) return;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ stop(); setStatus("Microphone blocked. Allow mic access for this page, then try again."); }
+    else if(e.error==="network" && ++netErr>=4){ stop(); setStatus("Speech recognition needs an internet connection."); }
+    // anything else (no-speech, aborted, a dropped connection): the engine ends and is replaced
+  };
+  r.onend=()=>{ if(g!==gen) return; rec=null; if(listening) restartSoon(); };
+  rec=r; born=lastNew=Date.now(); lastLive=""; pending=false;
+  try{ r.start(); }catch(_){ rec=null; restartSoon(); }
+}
+function restartSoon(){ if(!listening||again) return; const d=Math.min(100+250*fails++,2000); again=setTimeout(()=>{ again=null; if(listening) spawn(); },d); }
+// ask the engine to finish (it hands over any words still pending); if it doesn't end, drop it and start a new one
+function refresh(){
+  const r=rec, g=gen; if(!r){ restartSoon(); return; }
+  refreshing=Date.now(); try{ r.stop(); }catch(_){}
+  setTimeout(()=>{ if(listening && g===gen && rec===r){ gen++; try{ r.abort(); }catch(_){} rec=null; spawn(); } },1500);
+}
+setInterval(()=>{
+  if(!listening || refreshing || !rec) return; const now=Date.now(), quiet=now-lastNew;
+  if(quiet>STALL || (now-born>AGE_PAUSE && quiet>900 && !pending) || now-born>AGE_MAX) refresh();
+},1000);
 function start(){
   if(ptr>=order.length) newSession(mode,drill);
-  rec=new SR(); rec.lang=S.lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
-  done={}; prev={};
-  rec.onresult=e=>{
-    let live="";
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const r=e.results[i], words=r[0].transcript.trim().split(/\s+/).filter(Boolean);
-      let upto;
-      if(r.isFinal) upto=words.length;
-      else { // only commit interim words that stayed the same across two updates (engine stops revising them)
-        const p=prev[i]||[]; let s=0; while(s<words.length-1 && s<p.length && p[s]===words[s]) s++;
-        upto=s; prev[i]=words;
-      }
-      const d=done[i]||0;
-      for(let k=d;k<upto;k++) consume(words[k]);
-      done[i]=Math.max(d,upto);
-      live+=" "+r[0].transcript;
-    }
-    heard.textContent=live.trim().split(/\s+/).slice(-8).join(" ")||"…";
-  };
-  rec.onerror=e=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ stop(); setStatus("Microphone blocked. Allow mic access for this page, then try again."); }
-    else if(e.error==="network"){ stop(); setStatus("Speech recognition needs an internet connection."); }
-  };
-  rec.onend=()=>{ if(listening){ done={}; prev={}; try{ rec.start(); }catch(_){ setTimeout(()=>{ try{ listening&&rec.start(); }catch(_){} },300); } } };
-  try{ rec.start(); }catch(_){}
-  listening=true; mic.classList.add("on"); mic.setAttribute("aria-label","Stop");
+  listening=true; fails=0; netErr=0; spawn();
+  mic.classList.add("on"); mic.setAttribute("aria-label","Stop");
   setStatus(ptr===0?`Listening… begin with ${mode==="drill"?`<span class="arx" lang="ar">${items[T(0).item].ar}</span>`:openWord()}`:"Listening… recite at a steady pace");
   lockScreen(); render();
 }
 function stop(quiet){
   listening=false; mic.classList.remove("on"); mic.setAttribute("aria-label","Start reciting");
+  clearTimeout(again); again=null;
   try{ rec&&rec.stop(); }catch(_){}
   wake?.release?.().catch(()=>{}); wake=null;
   if(!quiet) setStatus("Paused. Tap the microphone to continue.");
